@@ -1,0 +1,30 @@
+{
+  "name": "fsae-part-number-registry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SJSU Formula SAE part number generator and registry (Cloudflare Workers + D1)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create fsae-parts",
+    "db:migrate:local": "wrangler d1 migrations apply fsae-parts --local",
+    "db:migrate:remote": "wrangler d1 migrations apply fsae-parts --remote",
+    "db:console:local": "wrangler d1 execute fsae-parts --local --command",
+    "db:console:remote": "wrangler d1 execute fsae-parts --remote --command",
+    "db:backup": "node tools/backup.mjs",
+    "test": "node --test tests/numbering.test.js tests/access.test.js",
+    "smoke": "node tests/smoke.mjs",
+    "tail": "wrangler tail"
+  },
+  "dependencies": {
+    "jose": "^5.9.6"
+  },
+  "devDependencies": {
+    "wrangler": "^4.42.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "workerd@1.20260828.1": true
+  }
+}

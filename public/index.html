@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SJSU FSAE — Part Numbers</title>
+<meta name="description" content="Part number generator and registry for the SJSU Formula SAE team.">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700&family=Fira+Code:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="app">
+
+  <!-- ============================ SIDEBAR ============================ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><span>SR</span></span>
+      <span class="brand-text">
+        <span class="brand-name">FSAE Parts</span>
+        <span class="brand-sub" id="carName">Loading</span>
+      </span>
+    </div>
+
+    <nav class="nav" id="tabs" aria-label="Sections">
+      <span class="nav-label">Registry</span>
+      <button data-view="generate" data-crumb="Registry" data-title="Generate a part number" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Generate</button>
+      <button data-view="browse" data-crumb="Registry" data-title="Browse the registry">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        Browse<span class="nav-count" id="countRecords"></span></button>
+      <button data-view="search" data-crumb="Registry" data-title="Search every number">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Search</button>
+      <button data-view="vendor" data-crumb="Registry" data-title="Vendor &amp; off-the-shelf parts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-1.5 11H4.5z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>
+        Vendor<span class="nav-count" id="countVendor"></span></button>
+
+      <span class="nav-label">Team</span>
+      <button data-view="reference" data-crumb="Team" data-title="How part numbers work">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h9a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h5z"/></svg>
+        Reference</button>
+      <button data-view="admin" data-crumb="Team" data-title="Admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+        Admin</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="usercard" id="whoami"></div>
+    </div>
+  </aside>
+
+  <!-- ============================ CONTENT ============================ -->
+  <div class="content">
+    <header class="topbar">
+      <div class="topbar-text">
+        <div class="crumb" id="crumb">Registry</div>
+        <h1 id="pageTitle">Generate a part number</h1>
+      </div>
+      <div class="topbar-actions" id="pageActions">
+        <button type="button" class="omni-trigger" id="omniOpen" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="omni-trigger-text">Search or jump to…</span>
+          <span class="kbd" id="omniKey">Ctrl K</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page" id="main">
+
+    <!-- ========================== GENERATE ========================== -->
+    <section class="view" id="view-generate">
+      <p class="lede">The number is assigned by the database the instant you submit. Two people
+        pressing this button at the same moment cannot receive the same number.</p>
+
+      <!-- Filled by app.js for a member who has not said which subteam they
+           are on yet. Until they do, they can only number in the subsystems
+           every subteam shares. -->
+      <div id="subteamPrompt"></div>
+
+      <div id="issueResult" aria-live="polite"></div>
+
+      <div class="gen-layout">
+        <form class="card card-pad" id="genForm" autocomplete="off">
+
+          <!-- One number, or a run of them. A lead numbering a subsystem has
+               forty parts to enter, and forty trips through this form is the
+               moment they open a spreadsheet instead. -->
+          <!-- aria-pressed, not role="tab". Tabs promise a tabpanel each and a
+               screen reader user will go looking for one; this is a toggle
+               group that changes the fields in the form below it. -->
+          <div class="segmented" id="genMode" role="group" aria-label="How many numbers">
+            <button type="button" data-mode="one" aria-pressed="true">One at a time</button>
+            <button type="button" data-mode="many" aria-pressed="false">Paste a list</button>
+          </div>
+
+          <fieldset class="fieldset">
+            <legend>What you are numbering</legend>
+            <div class="grid three">
+              <div class="field" id="wrap-kind">
+                <label for="f-kind">What are you making? <span class="req" aria-hidden="true">*</span>
+                  <button type="button" class="info" aria-label="What is this?" data-tip="A <b>part</b> is one manufactured item — a plate, a bracket, a shaft.<br><br>An <b>assembly</b> is a group of parts that bolt together.<br><br>The car and subsystem <b>master assemblies</b> are not made here — every car gets one of each automatically. They are at the top of Browse."></button>
+                </label>
+                <select id="f-kind" name="kind">
+                  <option value="part">Part — a manufactured item</option>
+                  <option value="assembly">Assembly — group of parts</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-system">Subsystem <span class="req" aria-hidden="true">*</span>
+                  <button type="button" class="info" aria-label="What is this?" data-tip="The two letters in the middle of the number — one per subteam. <code>EV</code> is powertrain (drivetrain included), <code>SU</code> suspension (brakes, steering and wheels included), <code>AA</code> aero. Full list on the Reference tab.<br><br>You can generate in your own subteam, plus Jigs &amp; Tooling and Miscellaneous. Leads can generate anywhere."></button>
+                </label>
+                <select id="f-system" name="system"></select>
+                <div class="field-note" id="systemNote"></div>
+              </div>
+              <div class="field" id="wrap-block">
+                <label for="f-block">Block <span class="req" aria-hidden="true">*</span>
+                  <button type="button" class="info" aria-label="What is this?" data-tip="An area within the subsystem — “Front Wing”, “Cooling”, “Pedal Box”. It is the first two digits of the number.<br><br>If the block you need is missing, a lead or admin adds it on the Admin tab."></button>
+                </label>
+                <select id="f-block" name="block"></select>
+              </div>
+            </div>
+
+            <div class="grid two mt-4">
+              <div class="field" id="wrap-assy">
+                <label for="f-assy">Assembly
+                  <button type="button" class="info" aria-label="What is this?" data-tip="Which group this part belongs to — the second pair of digits.<br><br>You do <b>not</b> need to create an assembly record first. Pick <b>+ Start a new group</b> and the next free group number is used."></button>
+                </label>
+                <select id="f-assy" name="assy"></select>
+              </div>
+              <div class="field end-align" id="wrap-master">
+                <label class="check-card" for="f-master">
+                  <input type="checkbox" id="f-master">
+                  <span class="cc-text">
+                    <span class="cc-title" id="masterLabel">Master drawing for this assembly</span>
+                    <span class="cc-note">Slot 00 — one per group</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field mt-4" id="wrap-desc">
+              <label for="f-desc">Description <span class="req" aria-hidden="true">*</span>
+                <span class="hint">— what a teammate would search for</span>
+                <button type="button" class="info" aria-label="What is this?" data-tip="Write what someone would type months from now when looking for this part. “Front Bellcrank Pivot Support Plate” beats “plate v2”.<br><br>This is the single most useful field in the registry."></button>
+              </label>
+              <input type="text" id="f-desc" name="description" maxlength="200" required
+                     placeholder="e.g. Front Bellcrank Pivot Support Plate (Inboard)">
+              <!-- Filled by app.js as you type: parts already in the registry
+                   that look like what is being described. -->
+              <div id="similarWarn" aria-live="polite"></div>
+            </div>
+
+            <div class="field mt-4 no-display" id="wrap-bulk">
+              <label for="f-bulk">Descriptions <span class="req" aria-hidden="true">*</span>
+                <span class="hint">— one per line</span>
+                <button type="button" class="info" aria-label="What is this?" data-tip="Paste a column straight out of a spreadsheet. Blank lines are ignored.<br><br>Every line becomes one part, numbered in the order you paste them, in a single database write — either all of them are issued or none are."></button>
+              </label>
+              <textarea id="f-bulk" rows="8" spellcheck="false"
+                        placeholder="Pedal Box Floor Plate&#10;Pedal Box Side Rail (Left)&#10;Pedal Box Side Rail (Right)&#10;Brake Balance Bar Clevis"></textarea>
+              <div class="bulk-count" id="bulkCount"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="fieldset">
+            <legend>Manufacturing detail <span class="opt">— all optional, editable later</span></legend>
+            <div class="grid three">
+              <div class="field">
+                <label for="f-material">Material</label>
+                <input type="text" id="f-material" placeholder="4130 sheet, 7075-T6, CF prepreg">
+              </div>
+              <div class="field">
+                <label for="f-process">Process</label>
+                <select id="f-process">
+                  <option value="">—</option>
+                  <option>CNC Mill</option><option>CNC Lathe</option><option>Manual Lathe</option>
+                  <option>Sheet Metal</option><option>Waterjet</option><option>Weldment</option>
+                  <option>3D Print</option><option>Composite Layup</option><option>Tube Bend</option>
+                  <option>Purchased</option><option>Assembly Only</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-vendor">Made by
+                  <button type="button" class="info" aria-label="What is this?" data-tip="Who physically makes it — “Inhouse Lathe”, “Bergman”, “Sheet Metal Order”. Not the same as a vendor part number; bought parts go on the Vendor tab."></button>
+                </label>
+                <input type="text" id="f-vendor" placeholder="Inhouse Lathe, Bergman">
+              </div>
+            </div>
+
+            <div class="grid three mt-4">
+              <div class="field">
+                <label for="f-qty">Qty per car</label>
+                <input type="number" id="f-qty" min="1" step="1" placeholder="1">
+              </div>
+              <div class="field">
+                <label for="f-legacy">Replaces
+                  <button type="button" class="info" aria-label="What is this?" data-tip="If this redesigns an older part, put its number here — e.g. <code>17-SU-10000-1A</code>.<br><br>It keeps the lineage searchable so next year's team can see what came before."></button>
+                </label>
+                <input type="text" id="f-legacy" class="mono" placeholder="17-SU-10000-1A">
+              </div>
+              <div class="field checks end-align mb-3">
+                <label><input type="checkbox" id="f-incad"> In CAD</label>
+                <label><input type="checkbox" id="f-drawing"> Drawing</label>
+                <label><input type="checkbox" id="f-cost"> Cost report
+                  <button type="button" class="info" aria-label="What is this?" data-tip="Tick when this part appears in the FSAE Cost Report, so it can be exported straight to the submission."></button>
+                </label>
+              </div>
+            </div>
+
+            <div class="field mt-4">
+              <label for="f-notes">Notes</label>
+              <textarea id="f-notes" placeholder="Anything the next person needs to know."></textarea>
+            </div>
+          </fieldset>
+
+          <div class="row end mt-6">
+            <button type="button" class="btn ghost" id="btnReset">Clear</button>
+            <button type="submit" class="btn" id="btnIssue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Generate number
+            </button>
+          </div>
+        </form>
+
+        <!-- the live number, kept in view while the form is filled in -->
+        <div class="gen-rail">
+          <div class="preview">
+            <div class="preview-head">
+              Next number in this group
+              <button type="button" class="info" aria-label="What is this?" data-tip="A live guess based on what exists right now. The real number is assigned when you submit — if a teammate takes this slot while you type, you get the next one automatically."></button>
+            </div>
+            <div class="preview-body">
+              <div class="num" id="previewNum" aria-live="polite">—</div>
+              <div class="note" id="previewNote">Pick a subsystem and block.</div>
+            </div>
+          </div>
+          <div id="groupContents"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== BROWSE =========================== -->
+    <section class="view" id="view-browse" hidden>
+      <p class="lede">Every number issued for this car, organised by subsystem → block → assembly.</p>
+      <div class="grid four mb-6" id="browseStats"></div>
+      <div class="row mb-4">
+        <button class="btn ghost sm" id="btnExpandAll">Expand all</button>
+        <button class="btn ghost sm" id="btnCollapseAll">Collapse all</button>
+        <div class="checks">
+          <label><input type="checkbox" id="showEmpty"> Show empty blocks
+            <button type="button" class="info" aria-label="What is this?" data-tip="Early in the season most blocks have nothing in them yet. They are hidden so the registry stays readable &mdash; tick this to see the full map of every block that exists."></button>
+          </label>
+        </div>
+        <span class="spacer"></span>
+        <a class="btn ghost sm" href="/api/export.csv" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+          Export CSV
+        </a>
+        <a class="btn ghost sm" href="/api/cost-report.csv" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9 10v9"/></svg>
+          Cost report
+        </a>
+        <button type="button" class="info" aria-label="What is the cost report?" data-tip="Everything ticked <b>Cost report</b> — parts we make and parts we buy — in one file, with quantities. This is the export for the FSAE Cost Report submission."></button>
+      </div>
+      <div class="tree" id="tree"><div class="spinner">Loading…</div></div>
+    </section>
+
+    <!-- =========================== SEARCH =========================== -->
+    <section class="view" id="view-search" hidden>
+      <p class="lede">Searches this car, every SR-17 and earlier number, and registered vendor parts at
+        once — so you find out something already exists before you redesign it.</p>
+      <div class="search-row mb-4">
+        <div class="searchbar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="visually-hidden" for="searchBox">Search every part number</label>
+          <input type="text" id="searchBox" placeholder="bellcrank, 30501, SR17 tophat, McMaster…"
+                 autocomplete="off" spellcheck="false">
+          <button type="button" class="clear no-display" id="searchClear" aria-label="Clear search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <!-- Typing "SR17" into the box does the same thing; app.js keeps the
+             two in step, so the picker always shows the car being searched. -->
+        <label class="visually-hidden" for="searchCar">Car</label>
+        <select id="searchCar" class="search-car"></select>
+      </div>
+      <div id="searchIntro"></div>
+      <div id="searchResults" aria-live="polite"></div>
+    </section>
+
+    <!-- ======================== VENDOR PARTS ======================== -->
+    <section class="view" id="view-vendor" hidden>
+      <p class="lede">A McMaster bolt keeps McMaster's number — we never invent one. Standard hardware
+        (NAS, AN, MS, McMaster) always goes here, never under a part number. Register it so the
+        cost report has it, and so next year's team can see exactly what was on the car and
+        reorder it.</p>
+
+      <form class="card card-pad" id="vendorForm">
+        <div class="grid two">
+          <div class="field">
+            <label for="v-acronym">Vendor <span class="req" aria-hidden="true">*</span>
+              <button type="button" class="info" aria-label="What is this?" data-tip="The short code that goes at the front of the number. Missing one? An admin adds it, so that everyone spells the same vendor the same way."></button>
+            </label>
+            <select id="v-acronym"></select>
+          </div>
+          <div class="field">
+            <label for="v-pn">Vendor's part number <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="v-pn" class="mono" placeholder="94900A029" required>
+          </div>
+        </div>
+        <div class="grid two mt-4">
+          <div class="field">
+            <label for="v-desc">Description <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="v-desc" placeholder="18-8 SS socket head screw" required>
+          </div>
+          <div class="field">
+            <label for="v-system">Used by
+              <button type="button" class="info" aria-label="What is this?" data-tip="The subsystem this goes on. It is how somebody next year finds &ldquo;the rod ends suspension ran on SR-18&rdquo; when one breaks and there are no spares."></button>
+            </label>
+            <select id="v-system"></select>
+          </div>
+        </div>
+        <div class="row mt-4">
+          <div class="checks">
+            <label>
+              <input type="checkbox" id="v-modified">
+              We modify it
+              <button type="button" class="info" aria-label="What is this?" data-tip="Tick if we cut, drill, or machine it after buying. That adds the <code>SR-</code> prefix, so the shop knows the part is not straight out of the box."></button>
+            </label>
+          </div>
+          <span class="spacer"></span>
+          <span class="mono text-sm text-muted" id="v-preview"></span>
+          <button class="btn" type="submit">Register</button>
+        </div>
+      </form>
+      <div id="vendorResult" aria-live="polite"></div>
+      <div class="section-head"><h2>Registered</h2></div>
+      <div id="vendorList"></div>
+    </section>
+
+    <!-- ========================== REFERENCE ========================= -->
+    <section class="view doc" id="view-reference" hidden></section>
+
+    <!-- ============================ ADMIN =========================== -->
+    <section class="view" id="view-admin" hidden>
+      <p class="lede">Access, roles, the block map, and the audit trail.</p>
+      <div id="adminBody"><div class="spinner">Loading…</div></div>
+    </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ======================== COMMAND PALETTE (Ctrl/Cmd-K) ======================
+     Kept in the shell rather than built by script so it is findable by whoever
+     inherits this. app.js fills #omniList; everything else is static. -->
+<div class="omni" id="omni" hidden>
+  <div class="omni-scrim" id="omniScrim"></div>
+  <div class="omni-panel" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="omni-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="visually-hidden" for="omniInput">Search parts, pages and actions</label>
+      <input type="text" id="omniInput" role="combobox" aria-expanded="true"
+             aria-controls="omniList" aria-autocomplete="list"
+             autocomplete="off" spellcheck="false"
+             placeholder="Search parts, jump to a page, run an action…">
+      <button type="button" class="btn ghost sm" id="omniClose">Esc</button>
+    </div>
+    <div class="omni-list" id="omniList" role="listbox" aria-label="Results"></div>
+    <div class="omni-foot">
+      <span><span class="kbd">↑</span><span class="kbd">↓</span> navigate</span>
+      <span><span class="kbd">↵</span> open</span>
+      <span><span class="kbd">esc</span> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== FIRST-RUN TRAINING =========================
+     Shown once, to a member who has never finished it (members.onboarded_at
+     is NULL). Opaque on purpose: the app is wired up underneath, but a person
+     who has not been told what a part number means should not be poking at
+     the form that mints one. The Worker refuses to issue for them either way
+     — see requireOnboarding() in src/auth.js.
+     app.js fills every id below; the shell stays here so it is findable. -->
+<div class="onb" id="onboarding" hidden>
+  <aside class="onb-rail">
+    <div class="onb-rail-top">
+      <span class="brand-mark" aria-hidden="true"><span>SR</span></span>
+      <div class="onb-rail-title">
+        <span class="onb-rail-kicker">SJSU Formula SAE</span>
+        <span class="onb-rail-name">Part Number Registry</span>
+        <span class="srbar lg" aria-hidden="true"></span>
+      </div>
+    </div>
+    <ol class="onb-steps" id="onbSteps"></ol>
+    <p class="onb-rail-foot">Two minutes, once. Then the registry is yours.</p>
+  </aside>
+
+  <div class="onb-stage" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
+    <div class="onb-scroll" id="onbScroll">
+      <div class="onb-card">
+        <div class="onb-eyebrow" id="onbEyebrow"></div>
+        <h1 class="onb-title" id="onbTitle">&nbsp;</h1>
+        <span class="srbar" aria-hidden="true"></span>
+        <div class="onb-body" id="onbBody"></div>
+      </div>
+    </div>
+    <footer class="onb-foot">
+      <button type="button" class="btn ghost" id="onbBack">Back</button>
+      <span class="onb-count" id="onbCount"></span>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="onbNext">Next</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ========================= RECORD DRAWER ===========================
+     One record, opened from any row in any table. Editing, revising,
+     releasing, voiding and deleting all happen in here, so there is exactly
+     one place in the app that knows what a record can have done to it.
+     app.js fills #drawerBody; the shell is static so it stays findable. -->
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-scrim" id="drawerScrim"></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-grip" aria-hidden="true"></div>
+    <header class="drawer-head">
+      <div class="drawer-head-text">
+        <div class="drawer-eyebrow" id="drawerEyebrow">Record</div>
+        <h2 class="drawer-title mono" id="drawerTitle">…</h2>
+      </div>
+      <button type="button" class="icon-btn" id="drawerClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<!-- ======================== CONFIRM DIALOG ============================
+     Destructive actions all come through here. A delete additionally
+     demands the word DELETE typed in full — the Worker checks for it too,
+     because a dialog only protects someone who is looking at it. -->
+<div class="modal" id="confirmModal" hidden>
+  <div class="modal-scrim" data-confirm-cancel></div>
+  <div class="modal-panel" role="alertdialog" aria-modal="true"
+       aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="modal-icon" id="confirmIcon" aria-hidden="true"></div>
+    <h2 class="modal-title" id="confirmTitle">Are you sure?</h2>
+    <p class="modal-desc" id="confirmDesc"></p>
+    <div class="modal-target" id="confirmTarget"></div>
+    <div id="confirmWarn"></div>
+    <form id="confirmForm" autocomplete="off">
+      <div class="field mt-4 no-display" id="confirmReasonWrap">
+        <label for="confirmReason">Reason <span class="hint" id="confirmReasonHint">— optional, kept in the audit trail</span></label>
+        <input type="text" id="confirmReason" maxlength="200" placeholder="Generated by mistake">
+      </div>
+      <div class="field mt-4 no-display" id="confirmPhraseWrap">
+        <label for="confirmPhrase">Type <span class="phrase" id="confirmPhraseWord">DELETE</span> to confirm</label>
+        <input type="text" id="confirmPhrase" class="mono" autocomplete="off"
+               autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DELETE">
+      </div>
+      <div id="confirmError" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-confirm-cancel>Cancel</button>
+        <button type="submit" class="btn danger" id="confirmGo">Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- The live region is the container, so it is already in the accessibility
+     tree when a toast is inserted into it. -->
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>

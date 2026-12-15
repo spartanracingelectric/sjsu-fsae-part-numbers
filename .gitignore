@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+backup.sql
+.DS_Store
+tests/.chrome-smoke/
+tests/screens/
+backups/

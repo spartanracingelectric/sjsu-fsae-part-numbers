@@ -1,0 +1,75 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "fsae-parts",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-28",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Served only at parts.sjsufsae.com. workers_dev is off so the app has exactly
+  // one address -- one URL to put behind Cloudflare Access, and no second door.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "parts.sjsufsae.com", "custom_domain": true }
+  ],
+
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // EVERY request goes through the Worker first. The application shell must
+    // not be served to a browser that has not signed in -- when only /api/* ran
+    // worker-first, the edge handed index.html to anyone, the browser painted
+    // the whole UI, and it stayed clickable until fetch('/api/bootstrap')
+    // returned 401. The API was never open, but the page looked it.
+    // src/index.js#serveDocument is the gate now.
+    "run_worker_first": true
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fsae-parts",
+      // Filled in by `npm run db:create` -- paste the id it prints here.
+      "database_id": "3c5559f9-8a27-4d87-98d1-cdfdb1c9cf1e",
+      "migrations_dir": "./migrations"
+    }
+  ],
+
+  "vars": {
+    // Google Sign-In. The client ID is public; the SECRET is set separately with
+    //   npx wrangler secret put GOOGLE_CLIENT_SECRET
+    // Create both at console.cloud.google.com -- see README. Cloudflare Access
+    // is NOT used: Zero Trust Free caps at 50 seats and the team is 200+.
+    "GOOGLE_CLIENT_ID": "312696756663-3g79ksq2ehnti8alobq8ipnltq8bked7.apps.googleusercontent.com",
+
+    // Only Google accounts whose signed `hd` claim is this domain may sign in.
+    // Anyone matching is enrolled automatically as a plain member.
+    "ALLOWED_EMAIL_DOMAIN": "sjsu.edu",
+
+    // The public origin, used to build the OAuth redirect_uri. Needed because
+    // `wrangler dev` reports the production hostname once a custom domain route
+    // exists, which would otherwise produce a redirect Google rejects.
+    "APP_ORIGIN": "https://parts.sjsufsae.com"
+  },
+
+  // Daily housekeeping: prune expired sessions, trim the audit log past three
+  // years, and write a snapshot of everything that cannot be rebuilt from this
+  // repository into KV. 09:00 UTC is 2am Pacific -- nobody is issuing numbers.
+  //
+  // ONE trigger. The Workers Free plan allows 5 per account.
+  "triggers": {
+    "crons": ["0 9 * * *"]
+  },
+
+  "kv_namespaces": [
+    {
+      "binding": "BACKUPS",
+      "id": "78216f38e7684931be02ebbe87e87c1d"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+}

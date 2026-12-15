@@ -1,0 +1,11 @@
+<!-- SR monogram on the brand navy, sheared to the style guide's angle.
+     A tab favicon is 16px: the helmet lockup is unreadable at that size, and
+     a mangled logo is worse than a monogram in the brand's own typeface. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Spartan Racing part numbers">
+  <rect width="32" height="32" rx="4" fill="#091E34"/>
+  <rect x="3" y="24.5" width="15" height="3" fill="#FFD537" transform="skewX(-12)"/>
+  <rect x="19" y="24.5" width="12" height="3" fill="#0368AB" transform="skewX(-12)"/>
+  <text x="16" y="20.5" font-family="'Barlow Condensed','Barlow',Impact,sans-serif"
+        font-size="20" font-weight="700" font-style="italic" fill="#FFD537"
+        text-anchor="middle" letter-spacing="0.5">SR</text>
+</svg>
